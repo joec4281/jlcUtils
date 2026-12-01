@@ -77,7 +77,8 @@ iff %_stdout eq 1 then
   jlcutils$csx prevdate.csx 
   jlcutils$csx calc.csx
 else
-  iff %@word["\",-0,C:\Users\jlcav\.dotnet\tools\dotnet-script.exe] eq dotnet-script.exe then
+  
+  iff %@word["\",-0,%@search[dotnet-script.exe]] eq dotnet-script.exe then
     REM Slow 
     echo Output to Clipboard
     dotnet-script prevdate.csx
