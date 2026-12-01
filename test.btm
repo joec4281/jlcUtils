@@ -50,6 +50,7 @@ timer Gosub TestStdOut > clip:
 echo Here's the clipboard contents...
 type clip:
 timer Gosub TestStdOut 
+pause
 echo.
 echo Beginning tests for @tcceval
 echo %@tcceval[expr 150.66 * 52]
@@ -76,9 +77,13 @@ iff %_stdout eq 1 then
   jlcutils$csx prevdate.csx 
   jlcutils$csx calc.csx
 else
-  REM Slow 
-  echo Output to Clipboard
-  dotnet-script prevdate.csx
-  dotnet-script calc.csx
+  iff %@word["\",-0,C:\Users\jlcav\.dotnet\tools\dotnet-script.exe] eq dotnet-script.exe then
+    REM Slow 
+    echo Output to Clipboard
+    dotnet-script prevdate.csx
+    dotnet-script calc.csx
+  else
+    echo dotnet-script.exe not found.
+  endiff
 endiff 
 Return
