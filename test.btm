@@ -10,7 +10,8 @@ rem dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 --no-restore -
 
 rem dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 --no-restore -v:diag 
 :: 2026/09/18 Added -p:AllowUnsafeBlocks=true to compile line.
-dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 -p:AllowUnsafeBlocks=true --no-restore -v:diag 
+rem dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 -p:AllowUnsafeBlocks=true --no-restore -v:diag 
+dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 -p:AllowUnsafeBlocks=true -v:diag 
 
 iff %? ne 0 then
   echo Error when using dotnet to complile project: %?
@@ -45,8 +46,8 @@ echo type clip:
 type clip:
 pause
 echo.
-jlcutils$csx prevdate.csx %_isodate
-jlcutils$csx CSTemplate.csx 10 20 30 
+jlcutils$csx prevdate.csx 
+jlcutils$csx calc.csx
 echo.
 echo Beginning tests for @tcceval
 echo %@tcceval[expr 150.66 * 52]
@@ -54,7 +55,7 @@ echo.
 echo Beginning test for jlcutils$unsafe
 echo Re-directing output to clipboard.
 jlcutils$unsafe > clip:
-echo Displaying cliboard contents.
+echo Displaying clipboard contents.
 type clip:
 timer on
 echo Generating Window List.
