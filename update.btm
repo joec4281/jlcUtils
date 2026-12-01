@@ -2,6 +2,11 @@
 @ECHO OFF
 if isdir r:\temp set temp=r:\temp
 
+iff %_cwd ne E:\Documents\plugins\jlcUtils then
+  echo You need to be in the E:\Documents\plugins\jlcUtils folder to run %_batchname
+  quit
+endiff
+
 if not exist "e:\documents\plugins\jlcutils\README.md" mklink "e:\documents\plugins\jlcutils\README.md" "e:\documents\github\jlcutils\README.md"
 
 pushd

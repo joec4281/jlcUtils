@@ -289,7 +289,9 @@ public class jlcUtils : ITCCPlugin
                 .GetResult();
 
             if (state.ReturnValue != null)
+            {
                 NativeStdout.WriteLine(state.ReturnValue.ToString());
+            } 
 
             return 0;
         }

@@ -46,8 +46,10 @@ echo type clip:
 type clip:
 pause
 echo.
-jlcutils$csx prevdate.csx 
-jlcutils$csx calc.csx
+timer Gosub TestStdOut > clip:
+echo Here's the clipboard contents...
+type clip:
+timer Gosub TestStdOut 
 echo.
 echo Beginning tests for @tcceval
 echo %@tcceval[expr 150.66 * 52]
@@ -64,3 +66,19 @@ jlcUtils$WindowList > clip:
 timer off
 plugin /u jlcUtils
 ENDLOCAL
+quit
+
+:TestStdOut
+echo _STDOUT: %_stdout
+iff %_stdout eq 1 then 
+  REM Fast
+  echo Output to Console 
+  jlcutils$csx prevdate.csx 
+  jlcutils$csx calc.csx
+else
+  REM Slow 
+  echo Output to Clipboard
+  dotnet-script prevdate.csx
+  dotnet-script calc.csx
+endiff 
+Return
