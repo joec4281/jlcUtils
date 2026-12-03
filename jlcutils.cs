@@ -21,9 +21,9 @@ public class jlcUtils : ITCCPlugin
         WWW = "https://github.com/JoeC4281",
         Description = "Demonstrates calling TCC commands from .NET",
         Functions = "CSTEST,CSX,DIRCOUNT,UNSAFE,WINDOWLIST,@CSTEST,@TCCEVAL",
-        Major = 1,
-        Minor = 0,
-        Build = 1
+        Major = 2026,
+        Minor = 12,
+        Build = 03
     };
 
     public TCCPluginInfo GetPluginInfo() => _info;

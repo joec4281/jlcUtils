@@ -75,14 +75,14 @@ iff %_stdout eq 1 then
   REM Fast
   echo Output to Console 
   jlcutils$csx prevdate.csx 
-  jlcutils$csx calc.csx
+  jlcutils$csx calc.csx 123.46 52
 else
   
   iff %@word["\",-0,%@search[dotnet-script.exe]] eq dotnet-script.exe then
     REM Slow 
     echo Output to Clipboard
     dotnet-script prevdate.csx
-    dotnet-script calc.csx
+    dotnet-script calc.csx -- 123.46 52
   else
     echo dotnet-script.exe not found.
   endiff

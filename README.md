@@ -4,6 +4,59 @@ Use at your own risk.
 
 This is just a scratch project to test ideas that I have.
 
+**`2026-12-03`**  
+After doing more testing with the `CSX` command,  
+this does not look like a usable solution for people who want a simple plugin solution.
+
+For the `CSX` command,  
+the main dependency group in my build is the four Roslyn assemblies  
+`Microsoft.CodeAnalysis.CSharp.Scripting.dll`,  
+`Microsoft.CodeAnalysis.Scripting.dll`,  
+`Microsoft.CodeAnalysis.CSharp.dll`,  
+and `Microsoft.CodeAnalysis.dll`  
+—plus their supporting assemblies.  
+
+I discovered this by copying the `jlcutils.dll` plugin to an empty folder,  
+loading the plugin,   
+and attempting to use the `CSX` command from the plugin.
+
+```powershell
+E:\Utils>plugin /l jlcutils.dll
+
+
+E:\Utils>plugin /i jlcutils
+Module:      jlcutils.dll
+Name:        jlcUtils
+Author:      Joe Caverly
+Email:       jlcaverly@pm.me
+Web:         https://github.com/JoeC4281
+Description: Demonstrates calling TCC commands from .NET
+Implements:  CSTEST,CSX,DIRCOUNT,UNSAFE,WINDOWLIST,@CSTEST,@TCCEVAL
+Version:     2026.12  Build 3
+
+E:\Utils>csx
+TCC: Unknown command "csx"
+```
+
+
+Further, the `Microsoft.CodeAnalysis.*` Roslyn scripting assemblies are not part of the stock .NET Framework that is installed on Microsoft Windows. 
+
+The `CSTEST` command also requires the `CSScriptLibrary.dll`,  
+which is not part of the stock .NET Framework or Windows installation. 
+
+```powershell
+E:\Utils>cstest
+
+TCC: Unknown command "cstest"
+```
+
+Thus, it would seem that creating plugins using C# is limited to simple tasks,    
+and is excellent when you want to combine C# and callbacks into TCC.
+
+Ref: https://jpsoft.com/help/_net-plugins-calling-tcc-comma.htm 
+
+Joe 
+
 **`2026.12.01`**  
 I have removed compatibility for `cscs.exe`    
 
