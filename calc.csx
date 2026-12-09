@@ -27,7 +27,7 @@ echo("10 + 2 = " + AddWithoutPlus(10, 2));
 
 // Dotnet-Script Args.Count
 // CSX           Args.Length
-if (Args.Length < 2)
+if (Args.Count < 2)
 {
     echo("Usage: dotnet-script calc.csx -- <number1> <number2>");
     return;

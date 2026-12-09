@@ -20,7 +20,7 @@ public class jlcUtils : ITCCPlugin
         Email = "jlcaverly@pm.me",
         WWW = "https://github.com/JoeC4281",
         Description = "Demonstrates calling TCC commands from .NET",
-        Functions = "CSTEST,CSX,DIRCOUNT,UNSAFE,WINDOWLIST,@CSTEST,@TCCEVAL",
+        Functions = "CSTEST,CSX,DIRCOUNT,ES2PICK,ESDBF,UNSAFE,UNSAFE2,WINDOWLIST,@CSTEST,@TCCEVAL",
         Major = 2026,
         Minor = 12,
         Build = 03
@@ -29,6 +29,53 @@ public class jlcUtils : ITCCPlugin
     public TCCPluginInfo GetPluginInfo() => _info;
     public bool Initialize() => true;
     public bool Shutdown(bool end) => true;
+
+// ES2PICK
+// Everything Search 2 Pick List
+// This is called from C2P.BTM 
+	public int ES2PICK(StringBuilder args)
+	{
+		string mask = args.ToString().Trim();
+
+		if (string.IsNullOrEmpty(mask))
+		{
+			Console.Error.WriteLine("Usage: ES2PICK file-mask");
+			return 1;
+		}
+
+		try
+		{
+			string escapedMask = mask.Replace("\"", "\"\"");
+			string output = TakeCommand.PluginHost.InvokeCommand(
+				"everything /f \"" + escapedMask + "\"");
+
+			string[] paths = output.Split(
+				new[] { "\r\n", "\n", "\r" },
+				StringSplitOptions.RemoveEmptyEntries);
+
+			foreach (string path in paths)
+			{
+				try
+				{
+					string date = File.GetLastWriteTime(path).ToString("yyyy-MM-dd");
+
+					NativeStdout.WriteLine(date + " " + path);
+				}
+				catch (Exception ex)
+				{
+					Console.Error.WriteLine(
+						"ES2PICK: Cannot get date for \"" + path + "\": " + ex.Message);
+				}
+			}
+
+			return 0;
+		}
+		catch (InvalidOperationException ex)
+		{
+			Console.Error.WriteLine("ES2PICK: " + ex.Message);
+			return 1;
+		}
+	}
 
     // Lists titled top-level windows as CSV.
     // Add "all" to include windows with empty titles.
@@ -143,6 +190,32 @@ public class jlcUtils : ITCCPlugin
         return value;
     }
 
+
+// Test of es.exe
+// 2026/12/06
+public int ESDBF(StringBuilder args)
+{
+    string path = args.ToString().Trim();
+
+    if (string.IsNullOrEmpty(path))
+		path = ".";
+
+	try
+	{
+		string output =
+			TakeCommand.PluginHost.InvokeCommand("everything /f *.dbf");
+
+            NativeStdout.WriteLine((string)output);
+
+		return 0;
+	}
+	catch (InvalidOperationException ex)
+	{
+		Console.Error.WriteLine("ESDBF: " + ex.Message);
+		return 1;
+	}
+}
+
     // Counts entries returned by TCC's "dir /b" command.
     public int DIRCOUNT(StringBuilder args)
     {
@@ -256,7 +329,11 @@ public class jlcUtils : ITCCPlugin
             }
 
             string code = File.ReadAllText(scriptFile);
-
+			// Added 2026-12-05
+			// This allows .csx files created for use with DotNet-Script.exe
+			//   to be executed by CSX un-changed.
+			code = code.Replace("Args.Count", "Args.Length");
+			
             string argsDeclaration =
                 "string[] Args = new string[] { " +
                 string.Join(", ", scriptArgs.Select(CSharpStringLiteral)) +
@@ -415,6 +492,25 @@ public class jlcUtils : ITCCPlugin
         NativeStdout.WriteLine("New value: " + number);
 
         return 1;
+    }
+
+    public unsafe int UNSAFE2(StringBuilder args)
+		{
+    	int number = 42;
+    	int* ptr = &number;
+
+    	Console.WriteLine("Value: " + number);
+    	Console.WriteLine("Address: " + (nint)ptr);
+
+    	unsafe
+    	{
+        Console.WriteLine("Value via pointer: " + *ptr);
+
+        *ptr = 100;
+    	}
+
+    Console.WriteLine("New value: " + number);
+    return 1;
     }
 
     internal static class NativeStdout

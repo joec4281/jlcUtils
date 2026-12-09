@@ -11,7 +11,9 @@ rem dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 --no-restore -
 rem dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 --no-restore -v:diag 
 :: 2026/09/18 Added -p:AllowUnsafeBlocks=true to compile line.
 rem dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 -p:AllowUnsafeBlocks=true --no-restore -v:diag 
-dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 -p:AllowUnsafeBlocks=true -v:diag 
+rem dotnet build jlcUtils.csproj -c Release -p:PlatformTarget=x64 -p:AllowUnsafeBlocks=true -v:diag 
+:: 2026/12/09 Added changes to jlcutils.csproj file instead of having to use dotnet arguments.
+dotnet build jlcUtils.csproj -c Release -v:diag 
 
 iff %? ne 0 then
   echo Error when using dotnet to complile project: %?
@@ -30,41 +32,49 @@ echo Plugin Info
 plugin /i jlcUtils
 echo.
 echo Beginning tests for CSX
-echo CSTEST can re-direct its output.
-echo Clip /z
-clip /z
-CSTEST > clip:
-echo type clip:
-type clip:
-pause
-echo.
-echo @CSTEST[] can re-direct its output.
-echo Clip /z
-clip /z
-echo %@CSTEST[] > clip:
-echo type clip:
-type clip:
-pause
-echo.
-timer Gosub TestStdOut > clip:
-echo Here's the clipboard contents...
-type clip:
-timer Gosub TestStdOut 
-pause
-echo.
-echo Beginning tests for @tcceval
-echo %@tcceval[expr 150.66 * 52]
-echo.
-echo Beginning test for jlcutils$unsafe
-echo Re-directing output to clipboard.
-jlcutils$unsafe > clip:
-echo Displaying clipboard contents.
-type clip:
-timer on
-echo Generating Window List.
-echo Re-directing output to clipboard.
-jlcUtils$WindowList > clip:
-timer off
+REM Un-comment the following for the tests to run.
+rem echo CSTEST can re-direct its output.
+rem echo Clip /z
+rem clip /z
+rem CSTEST > clip:
+rem echo type clip:
+rem type clip:
+rem pause
+rem echo.
+rem echo @CSTEST[] can re-direct its output.
+rem echo Clip /z
+rem clip /z
+rem echo %@CSTEST[] > clip:
+rem echo type clip:
+rem type clip:
+rem pause
+rem echo.
+rem timer Gosub TestStdOut > clip:
+rem echo Here's the clipboard contents...
+rem type clip:
+rem timer Gosub TestStdOut 
+rem pause
+rem echo.
+rem echo Beginning tests for @tcceval
+rem echo %@tcceval[expr 150.66 * 52]
+rem echo.
+rem echo Beginning test for jlcutils$unsafe
+rem echo Re-directing output to clipboard.
+rem jlcutils$unsafe > clip:
+rem echo Displaying clipboard contents.
+rem type clip:
+rem timer on
+rem echo Generating Window List.
+rem echo Re-directing output to clipboard.
+rem jlcUtils$WindowList > clip:
+rem timer off
+rem echo Searching for *.dbf
+rem timer
+rem esdbf
+rem timer 
+rem if not isplugin es2pick plugin /l E:\Documents\plugins\jlcUtils\bin\Release\jlcutils.dll
+rem u:\c2p.btm *.dbf 
+unsafe2
 plugin /u jlcUtils
 ENDLOCAL
 quit
