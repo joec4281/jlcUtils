@@ -4,6 +4,23 @@ Use at your own risk.
 
 This is just a scratch project to test ideas that I have.
 
+**`2026-12-09`**  
+As of the November 10, 2026 update for C# .NET 11,
+declaring `int*` and taking `&number` no longer require an unsafe context;
+de-referencing the pointer still does.  
+  
+I have added the `UNSAFE2` command to demonstrate this.  
+  
+I have also made changes to the `jlcutils.csproj` file so as to use these new features.  
+  
+```powershell
+<TargetFramework>netstandard2.0</TargetFramework>
+<LangVersion>9.0</LangVersion>
+<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+```
+
+Ref: https://jpsoft.com/forums/threads/using-pointers-in-a-net-plugin.13411/post-78460
+
 **`2026-12-03`**  
 After doing more testing with the `CSX` command,  
 this does not look like a usable solution for people who want a simple plugin solution.
