@@ -5,8 +5,8 @@ Use at your own risk.
 This is just a scratch project to test ideas that I have.
 
 **`2026-12-09`**  
-As of the November 10, 2026 update for C# .NET 11,
-declaring `int*` and taking `&number` no longer require an unsafe context;
+As of the November 10, 2026 update for C# .NET 11,  
+declaring `int*` and taking `&number` no longer require an unsafe context;  
 de-referencing the pointer still does.  
   
 I have added the `UNSAFE2` command to demonstrate this.  
