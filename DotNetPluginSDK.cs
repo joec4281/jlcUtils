@@ -64,7 +64,8 @@
 //           return 0;
 //       }
 //   }using System;
-using System.Text;namespace TakeCommand.Plugin
+using System.Text;
+namespace TakeCommand.Plugin
 {
     /// <summary>
     /// Metadata about a TCC plugin.
@@ -73,57 +74,57 @@ using System.Text;namespace TakeCommand.Plugin
     {
         /// <summary>Short name of the plugin (shown as the DLL name in TCC).</summary>
         public string Name { get; set; }    /// <summary>Author's name.</summary>
-    public string Author { get; set; }
+        public string Author { get; set; }
 
-    /// <summary>Author's email address.</summary>
-    public string Email { get; set; }
+        /// <summary>Author's email address.</summary>
+        public string Email { get; set; }
 
-    /// <summary>Author's web page.</summary>
-    public string WWW { get; set; }
+        /// <summary>Author's web page.</summary>
+        public string WWW { get; set; }
 
-    /// <summary>Brief description of the plugin.</summary>
-    public string Description { get; set; }
+        /// <summary>Brief description of the plugin.</summary>
+        public string Description { get; set; }
 
-    /// <summary>
-    /// Comma-delimited list of functions/commands/variables the plugin provides.
-    /// Prefix '_' for internal variables, '@' for variable functions, '*' for
-    /// keystroke handlers, or no prefix for commands.
-    /// </summary>
-    public string Functions { get; set; }
+        /// <summary>
+        /// Comma-delimited list of functions/commands/variables the plugin provides.
+        /// Prefix '_' for internal variables, '@' for variable functions, '*' for
+        /// keystroke handlers, or no prefix for commands.
+        /// </summary>
+        public string Functions { get; set; }
 
-    /// <summary>Major version number.</summary>
-    public int Major { get; set; }
+        /// <summary>Major version number.</summary>
+        public int Major { get; set; }
 
-    /// <summary>Minor version number.</summary>
-    public int Minor { get; set; }
+        /// <summary>Minor version number.</summary>
+        public int Minor { get; set; }
 
-    /// <summary>Build number.</summary>
-    public int Build { get; set; }
-}
-
-/// <summary>
-/// Interface that all .NET TCC plugins must implement.
-/// </summary>
-public interface ITCCPlugin
-{
-    /// <summary>
-    /// Return metadata about this plugin.  Called once after loading.
-    /// </summary>
-    TCCPluginInfo GetPluginInfo();
+        /// <summary>Build number.</summary>
+        public int Build { get; set; }
+    }
 
     /// <summary>
-    /// Called by TCC after the assembly is loaded.
-    /// Return true on success, false on failure.
+    /// Interface that all .NET TCC plugins must implement.
     /// </summary>
-    bool Initialize();
+    public interface ITCCPlugin
+    {
+        /// <summary>
+        /// Return metadata about this plugin.  Called once after loading.
+        /// </summary>
+        TCCPluginInfo GetPluginInfo();
 
-    /// <summary>
-    /// Called by TCC when the plugin is being unloaded.
-    /// <paramref name="endProcess"/> is true when the entire command processor
-    /// is shutting down, false when only this plugin is being unloaded.
-    /// Return true on success.
-    /// </summary>
-    bool Shutdown(bool endProcess);
-}
+        /// <summary>
+        /// Called by TCC after the assembly is loaded.
+        /// Return true on success, false on failure.
+        /// </summary>
+        bool Initialize();
+
+        /// <summary>
+        /// Called by TCC when the plugin is being unloaded.
+        /// <paramref name="endProcess"/> is true when the entire command processor
+        /// is shutting down, false when only this plugin is being unloaded.
+        /// Return true on success.
+        /// </summary>
+        bool Shutdown(bool endProcess);
+    }
 
 }

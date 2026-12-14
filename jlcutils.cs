@@ -20,62 +20,75 @@ public class jlcUtils : ITCCPlugin
         Email = "jlcaverly@pm.me",
         WWW = "https://github.com/JoeC4281",
         Description = "Demonstrates calling TCC commands from .NET",
-        Functions = "CSTEST,CSX,DIRCOUNT,ES2PICK,ESDBF,UNSAFE,UNSAFE2,WINDOWLIST,@CSTEST,@TCCEVAL",
+        Functions = "CSTEST,COMPWITH,CSX,DIRCOUNT,ES2PICK,ESDBF,UNSAFE,UNSAFE2,WINDOWLIST,@CSTEST,@TCCEVAL",
         Major = 2026,
         Minor = 12,
-        Build = 03
+        Build = 09
     };
 
     public TCCPluginInfo GetPluginInfo() => _info;
     public bool Initialize() => true;
     public bool Shutdown(bool end) => true;
 
-// ES2PICK
-// Everything Search 2 Pick List
-// This is called from C2P.BTM 
-	public int ES2PICK(StringBuilder args)
-	{
-		string mask = args.ToString().Trim();
 
-		if (string.IsNullOrEmpty(mask))
-		{
-			Console.Error.WriteLine("Usage: ES2PICK file-mask");
-			return 1;
-		}
+    public int COMPWITH(StringBuilder args)
+    {
+		#if NET48
+		  	NativeStdout.WriteLine("Compiled for .NET Framework 4.8");
+		#elif NET11_0
+    		NativeStdout.WriteLine("Compiled for .NET 11");
+		#else
+        	NativeStdout.WriteLine("Compiled for an unknown target framework");
+		#endif
+		string runtime = RuntimeInformation.FrameworkDescription;
+		NativeStdout.WriteLine(runtime);
+      return 0;
+    }
 
-		try
-		{
-			string escapedMask = mask.Replace("\"", "\"\"");
-			string output = TakeCommand.PluginHost.InvokeCommand(
-				"everything /f \"" + escapedMask + "\"");
+    // ES2PICK: Invokes the Everything search engine to find files matching a pattern.
+    public int ES2PICK(StringBuilder args)
+    {
+        string mask = args.ToString().Trim();
 
-			string[] paths = output.Split(
-				new[] { "\r\n", "\n", "\r" },
-				StringSplitOptions.RemoveEmptyEntries);
+        if (string.IsNullOrEmpty(mask))
+        {
+            Console.Error.WriteLine("Usage: ES2PICK file-mask");
+            return 1;
+        }
 
-			foreach (string path in paths)
-			{
-				try
-				{
-					string date = File.GetLastWriteTime(path).ToString("yyyy-MM-dd");
+        try
+        {
+            string escapedMask = mask.Replace("\"", "\"\"");
+            string output = TakeCommand.PluginHost.InvokeCommand(
+                "everything /f \"" + escapedMask + "\"");
 
-					NativeStdout.WriteLine(date + " " + path);
-				}
-				catch (Exception ex)
-				{
-					Console.Error.WriteLine(
-						"ES2PICK: Cannot get date for \"" + path + "\": " + ex.Message);
-				}
-			}
+            string[] paths = output.Split(
+                new[] { "\r\n", "\n", "\r" },
+                StringSplitOptions.RemoveEmptyEntries);
 
-			return 0;
-		}
-		catch (InvalidOperationException ex)
-		{
-			Console.Error.WriteLine("ES2PICK: " + ex.Message);
-			return 1;
-		}
-	}
+            foreach (string path in paths)
+            {
+                try
+                {
+                    string date = File.GetLastWriteTime(path).ToString("yyyy-MM-dd");
+
+                    NativeStdout.WriteLine(date + " " + path);
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine(
+                        "ES2PICK: Cannot get date for \"" + path + "\": " + ex.Message);
+                }
+            }
+
+            return 0;
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.Error.WriteLine("ES2PICK: " + ex.Message);
+            return 1;
+        }
+    }
 
     // Lists titled top-level windows as CSV.
     // Add "all" to include windows with empty titles.
@@ -98,7 +111,7 @@ public class jlcUtils : ITCCPlugin
         try
         {
             bool completed = EnumWindows(
-                delegate(IntPtr hWnd, IntPtr lParam)
+                delegate (IntPtr hWnd, IntPtr lParam)
                 {
                     var title = new StringBuilder(1024);
                     GetWindowText(hWnd, title, title.Capacity);
@@ -191,30 +204,30 @@ public class jlcUtils : ITCCPlugin
     }
 
 
-// Test of es.exe
-// 2026/12/06
-public int ESDBF(StringBuilder args)
-{
-    string path = args.ToString().Trim();
+    // Test of es.exe
+    // 2026/12/06
+    public int ESDBF(StringBuilder args)
+    {
+        string path = args.ToString().Trim();
 
-    if (string.IsNullOrEmpty(path))
-		path = ".";
+        if (string.IsNullOrEmpty(path))
+            path = ".";
 
-	try
-	{
-		string output =
-			TakeCommand.PluginHost.InvokeCommand("everything /f *.dbf");
+        try
+        {
+            string output =
+                TakeCommand.PluginHost.InvokeCommand("everything /f *.dbf");
 
             NativeStdout.WriteLine((string)output);
 
-		return 0;
-	}
-	catch (InvalidOperationException ex)
-	{
-		Console.Error.WriteLine("ESDBF: " + ex.Message);
-		return 1;
-	}
-}
+            return 0;
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.Error.WriteLine("ESDBF: " + ex.Message);
+            return 1;
+        }
+    }
 
     // Counts entries returned by TCC's "dir /b" command.
     public int DIRCOUNT(StringBuilder args)
@@ -329,11 +342,11 @@ public int ESDBF(StringBuilder args)
             }
 
             string code = File.ReadAllText(scriptFile);
-			// Added 2026-12-05
-			// This allows .csx files created for use with DotNet-Script.exe
-			//   to be executed by CSX un-changed.
-			code = code.Replace("Args.Count", "Args.Length");
-			
+            // Added 2026-12-05
+            // This allows .csx files created for use with DotNet-Script.exe
+            //   to be executed by CSX un-changed.
+            code = code.Replace("Args.Count", "Args.Length");
+
             string argsDeclaration =
                 "string[] Args = new string[] { " +
                 string.Join(", ", scriptArgs.Select(CSharpStringLiteral)) +
@@ -368,7 +381,7 @@ public int ESDBF(StringBuilder args)
             if (state.ReturnValue != null)
             {
                 NativeStdout.WriteLine(state.ReturnValue.ToString());
-            } 
+            }
 
             return 0;
         }
@@ -494,24 +507,26 @@ public int ESDBF(StringBuilder args)
         return 1;
     }
 
+	#if NETSTANDARD2_0
     public unsafe int UNSAFE2(StringBuilder args)
-		{
-    	int number = 42;
-    	int* ptr = &number;
+    {
+        int number = 42;
+        int* ptr = &number;
 
-    	Console.WriteLine("Value: " + number);
-    	Console.WriteLine("Address: " + (nint)ptr);
+        Console.WriteLine("Value: " + number);
+        Console.WriteLine("Address: " + (nint)ptr);
 
-    	unsafe
-    	{
-        Console.WriteLine("Value via pointer: " + *ptr);
+        unsafe
+        {
+            Console.WriteLine("Value via pointer: " + *ptr);
 
-        *ptr = 100;
-    	}
+            *ptr = 100;
+        }
 
-    Console.WriteLine("New value: " + number);
-    return 1;
+        Console.WriteLine("New value: " + number);
+        return 1;
     }
+	#endif
 
     internal static class NativeStdout
     {
