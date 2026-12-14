@@ -52,7 +52,7 @@ rem echo.
 rem timer Gosub TestStdOut > clip:
 rem echo Here's the clipboard contents...
 rem type clip:
-timer Gosub TestStdOut 
+rem timer Gosub TestStdOut 
 rem pause
 rem echo.
 rem echo Beginning tests for @tcceval
@@ -74,7 +74,7 @@ rem esdbf
 rem timer 
 rem if not isplugin es2pick plugin /l E:\Documents\plugins\jlcUtils\bin\Release\jlcutils.dll
 rem u:\c2p.btm *.dbf 
-unsafe2
+jlcutils$unsafe
 compwith
 plugin /u jlcUtils
 ENDLOCAL
