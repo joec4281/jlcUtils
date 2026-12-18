@@ -4,6 +4,12 @@ Use at your own risk.
 
 This is just a scratch project to test ideas that I have.
 
+**`2026-12-17`**
+I've added a new command, `TMPSTORE`
+I've added a new function, `@TMPSTORE`
+
+Review the `TMPVIEW.BTM` file for an example of how to use this command and function. 
+
 **`2026-12-09`**  
 As of the November 10, 2026 update for C# .NET 11,  
 declaring `int*` and taking `&number` no longer require an unsafe context;  

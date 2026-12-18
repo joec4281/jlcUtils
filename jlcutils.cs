@@ -13,6 +13,9 @@ using Microsoft.CodeAnalysis.Scripting;
 
 public class jlcUtils : ITCCPlugin
 {
+
+	private static readonly string[] _tmpSlots = new string[10];
+	
     private static readonly TCCPluginInfo _info = new TCCPluginInfo
     {
         Name = "jlcUtils",
@@ -20,16 +23,73 @@ public class jlcUtils : ITCCPlugin
         Email = "jlcaverly@pm.me",
         WWW = "https://github.com/JoeC4281",
         Description = "Demonstrates calling TCC commands from .NET",
-        Functions = "CSTEST,COMPWITH,CSX,DIRCOUNT,ES2PICK,ESDBF,UNSAFE,UNSAFE2,WINDOWLIST,@CSTEST,@TCCEVAL",
+        Functions = "CSTEST,COMPWITH,CSX,DIRCOUNT,ES2PICK,ESDBF,TMPSTORE,UNSAFE,UNSAFE2,WINDOWLIST,@CSTEST,@TCCEVAL,@TMPREAD,",
         Major = 2026,
         Minor = 12,
-        Build = 09
+        Build = 17
     };
 
     public TCCPluginInfo GetPluginInfo() => _info;
     public bool Initialize() => true;
     public bool Shutdown(bool end) => true;
 
+// Usage: TMPSTORE 0 command-to-run
+// Captures the command's output into slot 0.
+public int TMPSTORE(StringBuilder args)
+{
+    string input = args.ToString().Trim();
+
+    int separator = input.IndexOf(' ');
+    if (separator < 1)
+    {
+        Console.Error.WriteLine("Usage: TMPSTORE 0 command-to-run");
+        return 1;
+    }
+
+    string slotText = input.Substring(0, separator);
+    string command = input.Substring(separator + 1).Trim();
+
+    if (!int.TryParse(slotText, out int slot) ||
+        slot < 0 || slot >= _tmpSlots.Length)
+    {
+        Console.Error.WriteLine("TMPSTORE: slot must be 0 through 9");
+        return 1;
+    }
+
+    if (command.Length == 0)
+    {
+        Console.Error.WriteLine("TMPSTORE: missing command");
+        return 1;
+    }
+
+    try
+    {
+        _tmpSlots[slot] = TakeCommand.PluginHost.InvokeCommand(command);
+        return 0;
+    }
+    catch (InvalidOperationException ex)
+    {
+        Console.Error.WriteLine("TMPSTORE: " + ex.Message);
+        return 1;
+    }
+}
+
+// Usage: %@TMPREAD[0]
+public int f_TMPREAD(StringBuilder args)
+{
+    string slotText = args.ToString().Trim();
+
+    if (!int.TryParse(slotText, out int slot) ||
+        slot < 0 || slot >= _tmpSlots.Length)
+    {
+        args.Clear();
+        return 1;
+    }
+
+    args.Clear();
+    args.Append(_tmpSlots[slot] ?? "");
+    return 0;
+}
 
     public int COMPWITH(StringBuilder args)
     {

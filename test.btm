@@ -74,8 +74,11 @@ rem esdbf
 rem timer 
 rem if not isplugin es2pick plugin /l E:\Documents\plugins\jlcUtils\bin\Release\jlcutils.dll
 rem u:\c2p.btm *.dbf 
-jlcutils$unsafe
-compwith
+rem jlcutils$unsafe
+rem compwith
+tmpstore 0 dir r:\*.* /b
+echo %@tmpread[0]
+
 plugin /u jlcUtils
 ENDLOCAL
 quit

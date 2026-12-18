@@ -1,0 +1,26 @@
+@SETLOCAL
+@ECHO OFF
+if isdir r:\temp set temp=r:\temp
+
+if not plugin jlcutils plugin /l bin\Release\jlcUtils.dll
+
+iff not isplugin tmpstore then
+  echo The tmpstore command is not available.
+endiff
+
+pushd
+cdd :system
+tmpstore 0 dir /b
+
+cdd :ProgramFilesX64
+tmpstore 1 dir /b 
+popd
+
+tmpstore 2 echo This is a test
+
+tmpstore 3 echo The ISO Date is: %_isodate
+
+do kount=0 to 9
+  echo TMPSTORE %kount: %@tmpread[%kount]
+enddo 
+ENDLOCAL
