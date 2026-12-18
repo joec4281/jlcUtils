@@ -6,6 +6,7 @@ if not plugin jlcutils plugin /l bin\Release\jlcUtils.dll
 
 iff not isplugin tmpstore then
   echo The tmpstore command is not available.
+  quit 
 endiff
 
 pushd
