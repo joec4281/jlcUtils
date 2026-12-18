@@ -14,8 +14,8 @@ using Microsoft.CodeAnalysis.Scripting;
 public class jlcUtils : ITCCPlugin
 {
 
-	private static readonly string[] _tmpSlots = new string[10];
-	
+    private static readonly string[] _tmpSlots = new string[10];
+
     private static readonly TCCPluginInfo _info = new TCCPluginInfo
     {
         Name = "jlcUtils",
@@ -33,76 +33,76 @@ public class jlcUtils : ITCCPlugin
     public bool Initialize() => true;
     public bool Shutdown(bool end) => true;
 
-// Usage: TMPSTORE 0 command-to-run
-// Captures the command's output into slot 0.
-public int TMPSTORE(StringBuilder args)
-{
-    string input = args.ToString().Trim();
-
-    int separator = input.IndexOf(' ');
-    if (separator < 1)
+    // Usage: TMPSTORE 0 command-to-run
+    // Captures the command's output into slot 0.
+    public int TMPSTORE(StringBuilder args)
     {
-        Console.Error.WriteLine("Usage: TMPSTORE 0 command-to-run");
-        return 1;
+        string input = args.ToString().Trim();
+
+        int separator = input.IndexOf(' ');
+        if (separator < 1)
+        {
+            Console.Error.WriteLine("Usage: TMPSTORE 0 command-to-run");
+            return 1;
+        }
+
+        string slotText = input.Substring(0, separator);
+        string command = input.Substring(separator + 1).Trim();
+
+        if (!int.TryParse(slotText, out int slot) ||
+            slot < 0 || slot >= _tmpSlots.Length)
+        {
+            Console.Error.WriteLine("TMPSTORE: slot must be 0 through 9");
+            return 1;
+        }
+
+        if (command.Length == 0)
+        {
+            Console.Error.WriteLine("TMPSTORE: missing command");
+            return 1;
+        }
+
+        try
+        {
+            _tmpSlots[slot] = TakeCommand.PluginHost.InvokeCommand(command);
+            return 0;
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.Error.WriteLine("TMPSTORE: " + ex.Message);
+            return 1;
+        }
     }
 
-    string slotText = input.Substring(0, separator);
-    string command = input.Substring(separator + 1).Trim();
-
-    if (!int.TryParse(slotText, out int slot) ||
-        slot < 0 || slot >= _tmpSlots.Length)
+    // Usage: %@TMPREAD[0]
+    public int f_TMPREAD(StringBuilder args)
     {
-        Console.Error.WriteLine("TMPSTORE: slot must be 0 through 9");
-        return 1;
-    }
+        string slotText = args.ToString().Trim();
 
-    if (command.Length == 0)
-    {
-        Console.Error.WriteLine("TMPSTORE: missing command");
-        return 1;
-    }
+        if (!int.TryParse(slotText, out int slot) ||
+            slot < 0 || slot >= _tmpSlots.Length)
+        {
+            args.Clear();
+            return 1;
+        }
 
-    try
-    {
-        _tmpSlots[slot] = TakeCommand.PluginHost.InvokeCommand(command);
+        args.Clear();
+        args.Append(_tmpSlots[slot] ?? "");
         return 0;
     }
-    catch (InvalidOperationException ex)
-    {
-        Console.Error.WriteLine("TMPSTORE: " + ex.Message);
-        return 1;
-    }
-}
-
-// Usage: %@TMPREAD[0]
-public int f_TMPREAD(StringBuilder args)
-{
-    string slotText = args.ToString().Trim();
-
-    if (!int.TryParse(slotText, out int slot) ||
-        slot < 0 || slot >= _tmpSlots.Length)
-    {
-        args.Clear();
-        return 1;
-    }
-
-    args.Clear();
-    args.Append(_tmpSlots[slot] ?? "");
-    return 0;
-}
 
     public int COMPWITH(StringBuilder args)
     {
-		#if NET48
-		  	NativeStdout.WriteLine("Compiled for .NET Framework 4.8");
-		#elif NET11_0
+#if NET48
+        NativeStdout.WriteLine("Compiled for .NET Framework 4.8");
+#elif NET11_0
     		NativeStdout.WriteLine("Compiled for .NET 11");
-		#else
+#else
         	NativeStdout.WriteLine("Compiled for an unknown target framework");
-		#endif
-		string runtime = RuntimeInformation.FrameworkDescription;
-		NativeStdout.WriteLine(runtime);
-      return 0;
+#endif
+        string runtime = RuntimeInformation.FrameworkDescription;
+        NativeStdout.WriteLine(runtime);
+        return 0;
     }
 
     // ES2PICK: Invokes the Everything search engine to find files matching a pattern.
@@ -567,7 +567,7 @@ public int f_TMPREAD(StringBuilder args)
         return 1;
     }
 
-	#if NETSTANDARD2_0
+#if NETSTANDARD2_0
     public unsafe int UNSAFE2(StringBuilder args)
     {
         int number = 42;
@@ -586,7 +586,7 @@ public int f_TMPREAD(StringBuilder args)
         Console.WriteLine("New value: " + number);
         return 1;
     }
-	#endif
+#endif
 
     internal static class NativeStdout
     {
